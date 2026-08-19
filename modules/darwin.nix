@@ -263,7 +263,7 @@ let
     "typefully"
     "warp"
 
-    "unraid-usb-creator-next"
+    "unraid-usb-creator"
     "balenaetcher"
     "raspberry-pi-imager"
     "dbngin"
@@ -440,6 +440,7 @@ let
     "1Password.op-vscode"
     "pomdtr.excalidraw-editor"
     "ms-ossdata.vscode-pgsql"
+    "diode-inc.zener"
     "ms-python.vscode-pylance"
     "ms-toolsai.jupyter-keymap"
     "ms-toolsai.jupyter-renderers"
@@ -477,10 +478,16 @@ in
 
     linux-builder = {
       enable = true;
+      # Two concurrent derivations, eight cores each. Oversubscribing the VM's
+      # vCPUs is fine for the long tail of small builds and keeps a big build
+      # (a kernel, say) from serialising behind them.
+      maxJobs = 2;
       config = {
         virtualisation = {
+          cores = 8;
           darwin-builder = {
-            diskSize = 40 * 1024; # 40GB
+            diskSize = 150 * 1024; # 150GB
+            memorySize = 24 * 1024; # 24GB
           };
         };
       };
@@ -548,6 +555,7 @@ in
           "/Applications/Firefox Developer Edition.app"
           "/Applications/Proton Mail.app"
           "/System/Applications/Messages.app"
+          "/Applications/Discord.app"
           "/Applications/Signal.app"
           "/Applications/Slack.app"
           "/Applications/Zulip.app"
@@ -556,7 +564,7 @@ in
           "/Applications/Xcode.app"
           "/Applications/FreeCAD.app"
           "/Applications/KiCad/KiCad.app"
-          "/Applications/Ollama.app"
+          # "/Applications/Ollama.app"
           "/Applications/Claude.app"
           # "/Applications/T3 Code (Alpha).app"
           "/Applications/Char Nightly.app"
@@ -592,6 +600,15 @@ in
     };
 
     activationScripts = {
+      # The homebrew activation runs brew via `sudo --preserve-env=PATH`, which drops
+      # XDG_CONFIG_HOME. Without it brew reads ~/.homebrew/trust.json instead of the
+      # ~/.config/homebrew/trust.json used interactively, so trusted taps look untrusted
+      # and `brew cleanup` aborts. Pin both to the same directory.
+      extraActivation.text = ''
+        mkdir -p /opt/homebrew/etc/homebrew
+        echo 'HOMEBREW_XDG_CONFIG_HOME=/Users/${username}/.config' > /opt/homebrew/etc/homebrew/brew.env
+      '';
+
       touchid.text = ''
         # Allow touch id to work while docked to a displaylink hub or while screen sharing.
         # https://github.com/usnistgov/macos_security/blob/e22bb0bc02290c54cb968bc3749942fa37ad752b/rules/supplemental/supplemental_smartcard.yaml#L268

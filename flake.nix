@@ -71,7 +71,7 @@
             (import ./modules/home.nix {
               inherit username pkgs stateVersion system self;
               homeDirectory =
-                if pkgs.stdenv.isLinux
+                if pkgs.stdenv.hostPlatform.isLinux
                 then "/home/${username}"
                 else "/Users/${username}";
             })

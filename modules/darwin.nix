@@ -23,7 +23,10 @@ let
     "k8sgpt-ai/k8sgpt"
     "tillitis/tkey"
     "spinframework/tap"
-    "leoafarias/fvm"
+    {
+      name = "btwld/fvm";
+      trusted = true;
+    }
     "oven-sh/bun"
     "restatedev/tap"
     "fcjr/fcjr"
@@ -161,7 +164,7 @@ let
     "deno"
     "oven-sh/bun/bun"
 
-    "leoafarias/fvm/fvm"
+    "btwld/fvm/fvm"
 
     "livekit"
     "certbot"
@@ -358,6 +361,7 @@ let
     "Refined GitHub" = 1519867270;
     "Meshtastic" = 1586432531;
     "Numbers" = 409203825;
+    "Xcode" = 497799835;
     "Windows App" = 1295203466; # Windows Remote Desktop rebrand
     "Yubico Authenticator" = 1497506650;
     "Reeder." = 6475002485;
@@ -489,6 +493,11 @@ in
             diskSize = 150 * 1024; # 150GB
             memorySize = 24 * 1024; # 24GB
           };
+        };
+        nix.gc = {
+          automatic = true;
+          dates = "weekly";
+          options = "--delete-older-than 7d";
         };
       };
       systems = [

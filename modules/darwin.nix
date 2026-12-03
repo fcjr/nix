@@ -362,10 +362,7 @@ let
 
     "leftshiftlabs/leftshiftlabs/anastro-desktop"
     "solidcraft"
-    "comfyui"
     "tigervnc"
-    "unraid-usb-creator-next"
-    "xtool-creative-space"
   ];
   masApps' = {
     "Amphetamine" = 937984704;

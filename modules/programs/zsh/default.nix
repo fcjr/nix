@@ -20,10 +20,11 @@
         NEXT_TELEMETRY_DISABLED = "1";
         GOPRIVATE = "gitea.app.monadical.io/*";
         HOMEBREW_NO_ANALYTICS = "1";
+        T3CODE_TELEMETRY_ENABLED = "false";
         LIMA_SSH_PORT_FORWARDER = "false"; # enables udp port forwarding in colima
         JAVA_HOME = "${pkgs.jdk25}";
       }
-      // pkgs.lib.optionalAttrs pkgs.stdenv.isDarwin {
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         DOCKER_HOST = "unix://$HOME/.config/colima/default/docker.sock";
       };
 
@@ -57,6 +58,7 @@
 
       ## Pay Respects
       eval "$(pay-respects zsh --alias)"
+
 
       ## FNM (Node Manager)
       eval "$(fnm env)"
@@ -144,6 +146,7 @@
       ccr = "claude --allow-dangerously-skip-permissions --resume";
       ccc = "claude --allow-dangerously-skip-permissions --continue";
       ccp = "claude --allow-dangerously-skip-permissions --print";
+      tp = "CLAUDE_CONFIG_DIR=~/.tokenparty/claude claude";
     };
   };
 

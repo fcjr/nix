@@ -29,10 +29,15 @@ let
     }
     "oven-sh/bun"
     "restatedev/tap"
-    "fcjr/fcjr"
-    "sst/tap"
+    {
+      name = "fcjr/fcjr";
+      trusted = true;
+    }
+    {
+      name = "leftshiftlabs/leftshiftlabs";
+      trusted = true;
+    }
     "atopile/tap"
-    "fastrepl/fastrepl"
     "charmbracelet/tap"
     "mobile-dev-inc/tap"
     "manaflow-ai/cmux"
@@ -49,6 +54,7 @@ let
       # can be reverted once https://github.com/abiosoft/colima/commit/e65e6c6f57aa97615c9cac2e4d7b5437a3d0e581
       # is released (post 0.8.1).
     }
+    "openssh"
     "rbenv"
     "opam"
     "mas"
@@ -72,6 +78,7 @@ let
     "autoconf-archive"
     "automake"
     "ccache"
+    "sccache"
     "cmake"
     "libtool"
     "nasm"
@@ -170,10 +177,13 @@ let
     "certbot"
     "restatedev/tap/restate-server"
     "restatedev/tap/restate"
-    "sst/tap/opencode"
     "charmbracelet/tap/crush"
     "slides"
     "agent-browser"
+    "leftshiftlabs/leftshiftlabs/anastroctl"
+    "makensis"
+    "ngspice"
+    "open-ocd"
 
     # Embedded Rust
     "ninja"
@@ -237,10 +247,12 @@ let
     "audacity"
     "opal-composer"
     "elgato-stream-deck"
+    "openlogi"
     "sf-symbols"
     "sonos"
     "spotify"
     "cyberduck"
+    "calibre"
     "emdash"
 
     "1password"
@@ -251,7 +263,7 @@ let
     # "claude-code@latest"
     "codex"
     "codex-app"
-    "opencode-desktop"
+    "antigravity"
     "chatgpt"
     "msty"
     "lm-studio"
@@ -294,6 +306,7 @@ let
     "affinity-photo"
     "affinity-publisher"
     "figma"
+    "tldraw"
     "xtool-studio"
     "openscad"
     "autodesk-fusion"
@@ -323,7 +336,6 @@ let
     "caffeine"
     "rectangle"
     "lunar"
-    "logi-options+"
 
     "dash"
     "mactex"
@@ -331,7 +343,6 @@ let
 
     "deskpad"
     "blackhole-2ch"
-    "fastrepl/fastrepl/char@nightly"
     "linear"
     "fcjr/fcjr/grumble"
     "fcjr/fcjr/restorekit"
@@ -348,6 +359,13 @@ let
     "helium-browser"
 
     "minecraft"
+
+    "leftshiftlabs/leftshiftlabs/anastro-desktop"
+    "solidcraft"
+    "comfyui"
+    "tigervnc"
+    "unraid-usb-creator-next"
+    "xtool-creative-space"
   ];
   masApps' = {
     "Amphetamine" = 937984704;
@@ -368,6 +386,7 @@ let
     "Openterface Mini-KVM" = 6478481082;
     "Apple Developer" = 640199958;
     "Chameleon Ultra GUI" = 6462919364;
+    "PL2303 Serial" = 1624835354;
     "Amazon Kindle" = 302584613;
     "Keynote" = 361285480;
     "Pages" = 361309726;
@@ -387,7 +406,6 @@ let
     "esbenp.prettier-vscode"
     "eamodio.gitlens"
     "continue.continue"
-    "anthropic.claude-code"
     "ms-azuretools.vscode-containers"
     "ms-azuretools.vscode-docker"
     "ms-python.python"
@@ -493,6 +511,12 @@ in
             diskSize = 150 * 1024; # 150GB
             memorySize = 24 * 1024; # 24GB
           };
+          # nixpkgs' qemu-common.nix still passes gic-version=2 on aarch64-darwin,
+          # which QEMU 11.1 rejects under HVF ("HVF does not support GICv2
+          # emulation"), so the VM crash-loops. QEMU merges repeated -machine
+          # options, so this later one wins. Drop once nixpkgs is updated past
+          # the fix in nixos/lib/qemu-common.nix.
+          qemu.options = [ "-machine virt,gic-version=3,accel=hvf:tcg" ];
         };
         nix.gc = {
           automatic = true;
@@ -506,7 +530,7 @@ in
     };
   };
   users.users.${username} = {
-    home = if pkgs.stdenv.isLinux then "/home/${username}" else "/Users/${username}";
+    home = if pkgs.stdenv.hostPlatform.isLinux then "/home/${username}" else "/Users/${username}";
   };
 
   # Create /etc/zshrc that loads the nix-darwin environment.
@@ -569,14 +593,15 @@ in
           "/Applications/Slack.app"
           "/Applications/Zulip.app"
           "/Applications/TablePlus.app"
+          "/Applications/T3 Code (Beta).app"
+          "/Applications/Anastro.app"
           "/Applications/Visual Studio Code.app"
+          "/Applications/ChatGPT.app"
+          "/Applications/Claude.app"
           "/Applications/Xcode.app"
-          "/Applications/FreeCAD.app"
           "/Applications/KiCad/KiCad.app"
           # "/Applications/Ollama.app"
-          "/Applications/Claude.app"
-          # "/Applications/T3 Code (Alpha).app"
-          "/Applications/Char Nightly.app"
+          "/Applications/SolidCraft.app"
           "/Applications/Ghostty.app"
           "/Applications/Linear.app"
           "/Applications/Typefully.app"
@@ -669,7 +694,8 @@ in
           self
           ;
         nixvim = inputs.nixvim;
-        homeDirectory = if pkgs.stdenv.isLinux then "/home/${username}" else "/Users/${username}";
+        homeDirectory =
+          if pkgs.stdenv.hostPlatform.isLinux then "/home/${username}" else "/Users/${username}";
       };
   };
 }

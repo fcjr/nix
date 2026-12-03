@@ -45,7 +45,7 @@
         config = {allowUnfree = true;};
       };
 
-      makeDarwinConfiguration = username: extraModules:
+      makeDarwinConfiguration = host: username: extraModules:
         darwinSystem {
           inherit pkgs;
           modules = [
@@ -58,7 +58,7 @@
             }
             home-manager.darwinModules.home-manager
             (import ./modules/darwin.nix {
-              inherit system pkgs username stateVersion self;
+              inherit system pkgs username host stateVersion self;
               revision = self.rev or self.dirtyRev or null;
             })
           ]
@@ -80,8 +80,8 @@
         };
     in {
       packages.darwinConfigurations = {
-        "fcjr" = makeDarwinConfiguration "fcjr" [];
-        "m4-mini" = makeDarwinConfiguration "fcjr" [./modules/sshd.nix];
+        "fcjr" = makeDarwinConfiguration "fcjr" "fcjr" [];
+        "m4-mini" = makeDarwinConfiguration "m4-mini" "fcjr" [./modules/sshd.nix];
       };
 
       formatter = pkgs.alejandra;

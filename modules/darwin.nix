@@ -3,6 +3,7 @@
   pkgs,
   revision,
   username,
+  host,
   stateVersion,
   self,
   ...
@@ -222,7 +223,6 @@ let
     "xcodes-app"
     "android-studio"
     "android-ndk"
-    "cursor"
     "tailscale-app"
     "proton-mail"
     "protonvpn"
@@ -338,7 +338,6 @@ let
     "lunar"
 
     "dash"
-    "mactex"
     "jupyterlab-app"
 
     "deskpad"
@@ -363,7 +362,8 @@ let
     "leftshiftlabs/leftshiftlabs/anastro-desktop"
     "solidcraft"
     "tigervnc"
-  ];
+  ]
+  ++ pkgs.lib.optional (host != "m4-mini") "mactex";
   masApps' = {
     "Amphetamine" = 937984704;
     "Bitwarden" = 1352778147;
